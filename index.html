@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PubMed Summary - 論文要約アプリ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-container">
+            <h1 class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+                PubMed Summary
+            </h1>
+            <div class="header-actions">
+                <button id="settings-btn" class="icon-btn" title="設定" aria-label="設定">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- 検索パネル -->
+        <section class="search-panel">
+            <form id="search-form" class="search-form">
+                <div class="form-group primary-input">
+                    <label for="search-query">キーワード / フリーワード</label>
+                    <div class="input-with-icon">
+                        <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="search-query" placeholder="例: IgA vasculitis Factor XIII" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="search-years">過去N年</label>
+                        <select id="search-years">
+                            <option value="1">1年</option>
+                            <option value="3">3年</option>
+                            <option value="5" selected>5年</option>
+                            <option value="10">10年</option>
+                            <option value="20">20年</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="search-max">最大取得数</label>
+                        <select id="search-max">
+                            <option value="10">10件</option>
+                            <option value="50" selected>50件</option>
+                            <option value="100">100件</option>
+                            <option value="200">200件</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" id="search-btn" class="btn btn-primary">
+                            検索 & 要約
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- 進捗表示エリア (非表示) -->
+        <section id="progress-area" class="progress-area hidden">
+            <div class="progress-card">
+                <div class="progress-header">
+                    <h3 id="progress-status">検索準備中...</h3>
+                    <span id="progress-text" class="progress-text">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div id="progress-bar" class="progress-bar"></div>
+                </div>
+                <div id="progress-detail" class="progress-detail">
+                    PubMed APIへの接続を開始します...
+                </div>
+            </div>
+        </section>
+
+        <!-- 結果表示エリア (非表示) -->
+        <section id="results-area" class="results-area hidden">
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="summary">統合サマリー</button>
+                <button class="tab-btn" data-tab="articles">論文一覧 <span id="article-count-badge"
+                        class="badge">0</span></button>
+                <button class="tab-btn" data-tab="logs">ログ情報</button>
+            </div>
+
+            <div class="tab-content">
+                <!-- 統合サマリー -->
+                <div id="tab-summary" class="tab-pane active">
+                    <div id="summary-content" class="summary-container">
+                        <!-- JSで動的に生成 -->
+                    </div>
+                </div>
+
+                <!-- 論文一覧 -->
+                <div id="tab-articles" class="tab-pane">
+                    <div class="articles-controls">
+                        <input type="text" id="filter-articles" placeholder="論文を絞り込む..." class="filter-input">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="oa-only-toggle">
+                            <span class="slider"></span>
+                            <span class="toggle-label">OAのみ</span>
+                        </label>
+                    </div>
+                    <div id="articles-list" class="articles-grid">
+                        <!-- JSで動的に生成 -->
+                    </div>
+                </div>
+
+                <!-- ログ -->
+                <div id="tab-logs" class="tab-pane">
+                    <div id="logs-content" class="logs-container">
+                        <div class="log-entry info">検索クエリ: <span id="log-query">-</span></div>
+                        <div class="log-entry info">取得条件: 過去<span id="log-years">-</span>年, 最大<span
+                                id="log-max">-</span>件</div>
+                        <div class="log-entry info">完了時間: <span id="log-time">-</span></div>
+                        <h4 class="log-sectionTitle">詳細ログ</h4>
+                        <pre id="log-details" class="log-terminal"></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>設定</h2>
+                <button type="button" id="close-settings-btn" class="icon-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="gemini-api-key">Gemini API Key</label>
+                    <input type="password" id="gemini-api-key" placeholder="AIzaSy...">
+                    <small class="text-muted" style="display:block; margin-top:0.5rem; font-size:0.75rem;">
+                        ※APIキーはお使いのブラウザ (localStorage) にのみ保存され、サーバー上に永続化されません。
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="save-settings-btn" class="btn btn-primary" style="width:100%">保存して閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script src="js/components.js"></script>
+    <script src="js/api-client.js"></script>
+    <script src="js/ui-manager.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
